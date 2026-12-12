@@ -115,10 +115,10 @@ export function createApp({store=createStore(),agent=createAgent(),runtime=null,
       }
       if(url.pathname.startsWith('/api/'))return send(res,404,{error:'Not found.'});
       if(req.method!=='GET')return send(res,405,{error:'Method not allowed.'});
-      const paths={'/':'index.html','/app.js':'app.js','/office.js':'office.js','/staff.js':'staff.js','/connections.js':'connections.js','/styles.css':'styles.css','/office.css':'office.css'};
+      const paths={'/':'index.html','/app.js':'app.js','/office.js':'office.js','/staff.js':'staff.js','/connections.js':'connections.js','/styles.css':'styles.css','/office.css':'office.css','/favicon.svg':'favicon.svg','/favicon.ico':'favicon.svg','/favicon-32.png':'favicon-32.png','/apple-touch-icon.png':'apple-touch-icon.png'};
       const name=paths[url.pathname];if(!name)return send(res,404,{error:'Not found.'});
       const content=await readFile(new URL(`./public/${name}`,import.meta.url));
-      res.writeHead(200,{'Content-Type':({'html':'text/html','js':'text/javascript','css':'text/css'})[extname(name).slice(1)]+'; charset=utf-8'});res.end(content);
+      const ext=extname(name).slice(1);res.writeHead(200,{'Content-Type':({'svg':'image/svg+xml','png':'image/png'})[ext]||({'html':'text/html','js':'text/javascript','css':'text/css'})[ext]+'; charset=utf-8'});res.end(content);
     }catch(error){if(error instanceof z.ZodError)return send(res,400,{error:'Please check the form fields.',details:error.issues.map(x=>x.path.join('.')+': '+x.message)});if(error.statusCode)return send(res,error.statusCode,{error:error.message});console.error('Request failed:',error.name);send(res,500,{error:'Could not complete the request.'});}
   });
 }
